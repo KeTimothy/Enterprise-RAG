@@ -1,7 +1,7 @@
 from app.services.ingest import ingestion_service
 from app.services.embeddings import embedding_service
 
-text = ingestion_service.extract_text("./data/nvidia_annual_report_2025.pdf")
+text = ingestion_service.extract_text("./data/attention_is_all_you_need.pdf")
 
 chunks = ingestion_service.chunk_text(text, chunk_size=500, chunk_overlap=100)
 

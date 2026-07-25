@@ -23,8 +23,31 @@ def create_document(
     document = Document(filename=filename)
 
     db.add(document)
+    db.flush()
 
     return document
+
+def get_document_by_filename(
+    db: Session,
+    filename: str,
+) -> Document | None:
+    """
+    Retrieve a document by its filename.
+
+    Args:
+        db (Session): The database session.
+        filename (str): The filename to search for.
+
+    Returns:
+        Document | None: The matching document, if found.
+    """
+
+    stmt = (
+        select(Document)
+        .where(Document.filename == filename)
+    )
+
+    return db.scalar(stmt)
 
 def create_document_chunk(
     db: Session,
