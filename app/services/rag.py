@@ -5,6 +5,9 @@ from app.repositories.document_repository import search_similar_chunks
 from app.services.embeddings import EmbeddingService
 from app.services.llm import LLMService
 from app.services.prompt_builder import PromptBuilder
+from app.core.logging import logger
+
+from time import time
 
 
 class RAGService:
@@ -18,30 +21,37 @@ class RAGService:
         question: str,
     ) -> str:
 
+        start = time()
         query_embedding = self.embedding_service.embed_query(question)
+        embedding_time = time() - start
+        logger.info("Embedding query :%.2f seconds.", embedding_time)
 
+
+        start = time()
         chunks = search_similar_chunks(
             db=db,
             query_embedding=query_embedding,
         )
-        
-        print("\n=== RETRIEVED CHUNKS ===")
-        for i, chunk in enumerate(chunks):
-            print(f"\nChunk {i+1}")
-            print(chunk.content)
+        similarity_time = time() - start
+        logger.info("Searching similar chunks :%.2f seconds.", similarity_time)
 
         context_chunks = [
             chunk.content
             for chunk in chunks
         ]
 
+        start = time()
         prompt = PromptBuilder.build_prompt(
             question=question,
             context_chunks=context_chunks,
         )
-        print("\n========== PROMPT ==========")
-        print(prompt)
+        prompt_time = time() - start
+        logger.info("Building prompt :%.2f seconds.", prompt_time)
 
+        start = time()
         answer = LLMService.generate(prompt)
+        answer_time = time() - start
+        logger.info("Generating answer :%.2f seconds.", answer_time)
 
+        logger.info("Total time for RAGService.answer_question: %.2f seconds.", embedding_time + similarity_time + prompt_time + answer_time)
         return answer

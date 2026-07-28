@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from sentence_transformers import SentenceTransformer
-import logging
 
 
 @dataclass(frozen=True)
@@ -41,10 +40,6 @@ class EmbeddingService:
         Args:
             config (EmbeddingServiceConfig): Configuration for the embedding service.
         """
-        logging.info(
-            "Creating EmbeddingService with model: %s",
-            config.model_name,
-        )
         self.config = config
         self._model: SentenceTransformer | None = None
 
@@ -57,7 +52,6 @@ class EmbeddingService:
             SentenceTransformer: The loaded embedding model.
         """
         if self._model is None:
-            logging.info("Loading embedding model: %s", self.config.model_name)
             self._model = SentenceTransformer(self.config.model_name)
         return self._model
     

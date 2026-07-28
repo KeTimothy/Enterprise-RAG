@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     OLLAMA_URL: str = "http://localhost:11434/api/generate"
     OLLAMA_MODEL: str = "qwen3:4b"
+    OLLAMA_TIMEOUT: int = 120
 
     model_config = SettingsConfigDict(
         env_file=".env",

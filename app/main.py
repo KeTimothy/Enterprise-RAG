@@ -4,6 +4,8 @@ from fastapi import FastAPI
 
 from sqlalchemy import text
 from app.db.database import engine
+from app.services.rag import RAGService
+from app.api.routes import rag
 
 
 @asynccontextmanager
@@ -18,6 +20,10 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.state.rag_service = RAGService()
+
+app.include_router(rag.router)
 
 @app.get("/")
 def root():

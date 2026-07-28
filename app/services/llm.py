@@ -10,13 +10,14 @@ class LLMService:
             "model": settings.OLLAMA_MODEL,
             "prompt": prompt,
             "stream": False,
+            "think": False,
         }
 
         try:
             response = requests.post(
                 settings.OLLAMA_URL,
                 json=payload,
-                timeout=120,
+                timeout=settings.OLLAMA_TIMEOUT,
             )
             response.raise_for_status()
 
