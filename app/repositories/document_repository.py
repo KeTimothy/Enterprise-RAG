@@ -1,6 +1,7 @@
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.orm import joinedload
 
 from app.models import Document, DocumentChunk
 
@@ -85,7 +86,7 @@ def search_similar_chunks(
     db: Session,
     query_embedding: list[float],
     top_k: int = 5,
-) -> list[DocumentChunk]:
+) -> list[tuple[DocumentChunk, float]]:
     """
     Search for the most similar document chunks based on the provided embedding.
 
@@ -95,11 +96,15 @@ def search_similar_chunks(
         top_k (int): The number of top similar chunks to return.
 
     Returns:
-        list[DocumentChunk]: A list of the most similar document chunks.
+        list[tuple[DocumentChunk, float]]:
+            Tuples of (document chunk, cosine distance)
     """
+    distance = DocumentChunk.embedding.cosine_distance(query_embedding).label("distance")
+    
     stmt = (
-        select(DocumentChunk)
-        .order_by(DocumentChunk.embedding.cosine_distance(query_embedding))
+        select(DocumentChunk, distance)
+        .options(joinedload(DocumentChunk.document))
+        .order_by(distance)
         .limit(top_k)
     )
-    return list(db.scalars(stmt))
+    return db.execute(stmt).all()

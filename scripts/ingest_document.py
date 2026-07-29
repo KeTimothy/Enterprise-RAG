@@ -9,6 +9,7 @@ from app.repositories.document_repository import (
 )
 from app.services.embeddings import EmbeddingService
 from app.services.ingest import ingestion_service
+from app.core.logging import logger
 
 
 def ingest_document(pdf_path: str) -> None:
@@ -17,7 +18,7 @@ def ingest_document(pdf_path: str) -> None:
     try:
         filename = Path(pdf_path).name
 
-        print(f"Ingesting '{filename}'...")
+        logger.info(f"Ingesting '{filename}'...")
 
         # Validate the input file
         pdf = Path(pdf_path)
@@ -31,11 +32,11 @@ def ingest_document(pdf_path: str) -> None:
         )
 
         if existing_document is not None:
-            print(
+            logger.info(
                 f"Document '{filename}' already exists "
                 f"(id={existing_document.id})."
             )
-            print("Skipping ingestion.")
+            logger.info("Skipping ingestion.")
             return
 
         # Extract text
@@ -69,7 +70,7 @@ def ingest_document(pdf_path: str) -> None:
 
         db.commit()
 
-        print(f"✓ Successfully ingested {len(chunks)} chunks.")
+        logger.info(f"✓ Successfully ingested {len(chunks)} chunks.")
 
     finally:
         db.close()

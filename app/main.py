@@ -6,13 +6,14 @@ from sqlalchemy import text
 from app.db.database import engine
 from app.services.rag import RAGService
 from app.api.routes import rag
+from app.core.logging import logger
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("Application starting")
+    logger.info("Starting Enterprise RAG application...")
     yield
-    print("Application shutting down")
+    logger.info("Shutting down Enterprise RAG application...")
 
 
 app = FastAPI(
