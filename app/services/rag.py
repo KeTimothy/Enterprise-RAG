@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from typer import prompt
 
 from app.repositories.document_repository import search_similar_chunks
 from app.schemas.rag import RAGResponse, Source
