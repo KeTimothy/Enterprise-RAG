@@ -7,7 +7,7 @@ def test_retrieval_returns_chunks():
     embedding_service = EmbeddingService()
 
     query_embedding = embedding_service.embed_query(
-        "What is the annual leave policy?"
+        "What is self-attention?"
     )
 
     with SessionLocal() as db:
@@ -16,7 +16,7 @@ def test_retrieval_returns_chunks():
             query_embedding=query_embedding,
             top_k=3,
         )
-
+        
     assert len(results) <= 3
 
     for chunk, distance in results:
