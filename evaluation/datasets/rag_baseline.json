@@ -1,0 +1,62 @@
+[
+  {
+    "id": "attention_001",
+    "question": "What is the Transformer architecture?",
+    "expected_document": "attention_is_all_you_need.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "attention_002",
+    "question": "What is self-attention?",
+    "expected_document": "attention_is_all_you_need.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "attention_003",
+    "question": "What is the purpose of positional encoding in the Transformer?",
+    "expected_document": "attention_is_all_you_need.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "attention_004",
+    "question": "What is multi-head attention?",
+    "expected_document": "attention_is_all_you_need.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "attention_005",
+    "question": "Why does the Transformer use scaled dot-product attention?",
+    "expected_document": "attention_is_all_you_need.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "nvidia_001",
+    "question": "What are NVIDIA's main business segments?",
+    "expected_document": "nvidia_annual_report_2025.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "nvidia_002",
+    "question": "What were NVIDIA's main sources of revenue?",
+    "expected_document": "nvidia_annual_report_2025.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "nvidia_003",
+    "question": "How did NVIDIA's Data Center revenue change?",
+    "expected_document": "nvidia_annual_report_2025.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "nvidia_004",
+    "question": "What factors contributed to NVIDIA's Data Center revenue growth?",
+    "expected_document": "nvidia_annual_report_2025.pdf",
+    "relevant_chunks": []
+  },
+  {
+    "id": "nvidia_005",
+    "question": "What are some of the major risks facing NVIDIA?",
+    "expected_document": "nvidia_annual_report_2025.pdf",
+    "relevant_chunks": []
+  }
+]
