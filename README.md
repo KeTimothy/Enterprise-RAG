@@ -1,5 +1,11 @@
 # Enterprise RAG Assistant
 
+<p align="center">
+  <img src="assets/enterprise-rag-hero.png"
+       alt="Enterprise RAG Assistant"
+       width="100%">
+</p>
+
 An end-to-end Retrieval-Augmented Generation (RAG) system built to explore how documents can be searched and used to generate context-grounded answers.
 
 The main goal of this project was to build a complete RAG pipeline and get hands-on experience with the different components involved.
