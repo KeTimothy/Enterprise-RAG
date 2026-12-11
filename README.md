@@ -1,7 +1,7 @@
 # Enterprise RAG Assistant
 
 <p align="center">
-  <img src="assets/enterprise-rag-hero.png"
+  <img src="assets/enterprise-rag-hero.jpg"
        alt="Enterprise RAG Assistant"
        width="100%">
 </p>
