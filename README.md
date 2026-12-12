@@ -1,120 +1,204 @@
 # Enterprise RAG Assistant
 
-<p align="center">
-  <img src="assets/enterprise-rag-hero.png"
-       alt="Enterprise RAG Assistant"
-       width="100%">
-</p>
+![Enterprise RAG Assistant](assets/enterprise-rag-hero.png)
 
-An end-to-end Retrieval-Augmented Generation (RAG) system built to explore how documents can be searched and used to generate context-grounded answers.
+## Overview
 
-The main goal of this project was to build a complete RAG pipeline and get hands-on experience with the different components involved.
+A local-first Retrieval-Augmented Generation (RAG) application that turns PDF documents into a searchable knowledge base, allowing users to ask questions and receive answers grounded in the source material.
+
+Built with FastAPI, PostgreSQL, pgvector, and locally hosted LLMs through Ollama, the project demonstrates an end-to-end RAG pipeline without relying on external LLM APIs.
+
+## Key Features
+
+- **PDF Ingestion:** Extracts text from PDF documents and splits it into overlapping chunks.
+- **Semantic Retrieval:** Finds relevant document passages using vector embeddings and similarity search.
+- **Context-Grounded Answers:** Generates responses using retrieved passages, with a fallback when the documents do not contain relevant information.
+- **Local LLM Inference:** Runs Qwen3 4B Instruct locally through Ollama.
+- **Source Tracking:** Returns document names, chunk indices, and similarity scores alongside answers.
+- **REST API:** Exposes question-answering functionality through FastAPI.
+
+## System Architecture
+
+The application follows a two-stage RAG pipeline: document ingestion and question answering.
+
+![System Architecture](assets/architecture.png)
+
+1. **Document Ingestion:** PDF text is extracted and divided into overlapping chunks.
+2. **Embedding Generation:** Each chunk is converted into a vector representation.
+3. **Vector Storage:** Embeddings and document metadata are stored in PostgreSQL using pgvector.
+4. **Retrieval:** User questions are embedded and matched against stored chunks using cosine similarity.
+5. **Answer Generation:** Retrieved passages are added to the prompt, which is sent to the local LLM to generate a grounded response.
+
+## Technical Implementation
+
+- **Document Processing:** Uses PyPDF for text extraction and overlapping chunking to preserve context across passages. Duplicate document filenames are detected during ingestion.
+- **Embeddings:** Uses `BAAI/bge-small-en-v1.5` through Sentence Transformers, producing 384-dimensional embeddings.
+- **Vector Retrieval:** Stores embeddings in PostgreSQL with pgvector and retrieves the top 5 most similar chunks using cosine similarity.
+- **Answer Generation:** Passes retrieved context to Qwen3 4B Instruct through Ollama. The prompt instructs the model to answer using the supplied context, with a predefined fallback when the information is unavailable.
+- **API & Backend:** Uses FastAPI and SQLAlchemy, with separate services and repositories for document processing, retrieval, and answer generation.
 
 ## Tech Stack
 
-* Python
-* FastAPI
-* PostgreSQL
-* pgvector
-* SQLAlchemy
-* Docker
-* Sentence Transformers
-* Ollama
-* Pytest
+| Category | Technologies |
+|---|---|
+| Language | Python |
+| API | FastAPI |
+| Database | PostgreSQL, pgvector |
+| ORM | SQLAlchemy |
+| Embeddings | Sentence Transformers, BGE-small |
+| LLM | Qwen3 4B Instruct |
+| LLM Runtime | Ollama |
+| Document Processing | PyPDF |
+| Testing | Pytest |
+| Environment | Docker, Docker Compose |
 
-## Architecture
+## Getting Started
 
-The system follows a simple RAG pipeline:
+### Prerequisites
 
-**Document → Text Extraction → Chunking → Embeddings → Vector Database → Similarity Search → Context → LLM → Answer**
+- Python
+- Docker
+- Ollama
+- Git
 
-The backend is split into separate services, repositories, API routes, and schemas to keep the different parts of the system organized.
+### 1. Clone the Repository
 
-## Current Features
+```bash
+git clone https://github.com/KeTimothy/Enterprise-RAG.git
+cd Enterprise-RAG
+```
 
-* PDF document ingestion
-* Text extraction and chunking
-* Sentence-transformer embeddings
-* Vector storage and similarity search using PostgreSQL and pgvector
-* Local LLM inference through Ollama
-* Context-grounded question answering
-* FastAPI REST API
-* Modular service and repository structure
-* Dockerized PostgreSQL environment
-* Duplicate document detection
-* Automated tests for core components
-* Basic performance measurement
+### 2. Start PostgreSQL
 
-## Evaluation Documents
+```bash
+docker compose up -d
+```
 
-The system was tested with a few different types of documents, including:
+### 3. Initialize the Database
 
-* *Attention Is All You Need*
-* NVIDIA Annual Report
+Run the migration to enable pgvector and create the required tables:
 
-These were mainly used to test ingestion, retrieval, and question answering.
+```bash
+docker exec -i enterprise-rag-db psql -U postgres -d enterprise_rag < migrations/001_init.sql
+```
 
-## Project Status
+### 4. Set Up the Python Environment
 
-The main RAG pipeline is complete and working end-to-end.
+```bash
+python -m venv .venv
+```
 
-Throughout the project, I noticed some parts that can be improved / investigated more to better increase the technology performance.
+Activate the environment:
 
-## Known Limitations
+```bash
+# Windows
+.venv\Scripts\activate
 
-* Retrieval mainly relies on dense vector similarity search
-* No formal retrieval evaluation dataset
-* No systematic Recall@K or Precision@K measurements
-* Limited experimentation with chunking strategies
-* No hybrid keyword + semantic retrieval
-* No dedicated reranking stage
-* Limited metadata-aware retrieval
-* No query rewriting or query expansion
-* Limited handling of document versions and updated knowledge
-* Answer evaluation is not automated
-* Limited production monitoring and observability
+# macOS / Linux
+source .venv/bin/activate
+```
 
-Most of the limitations stated above are from the retrieval part and how the database store the dataset. Overhaul of how the dataset are stored could be possible.
+Install dependencies:
 
-## Future Development
+```bash
+pip install -r requirements.txt
+```
 
-Below are the possible improvements I can think of for the future development.
+### 5. Configure Environment Variables
 
-### Retrieval Evaluation
+Create a `.env` file in the project root:
 
-* Build a question-and-ground-truth evaluation dataset
-* Measure Recall@K and Precision@K
-* Compare different retrieval approaches
+```env
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5433/enterprise_rag
+```
 
-### Retrieval Improvements
+### 6. Start Ollama
 
-* Experiment with different chunking strategies
-* Test alternative embedding models (more dimensions)
-* Add metadata-aware filtering
-* Experiment with hybrid keyword and semantic search
-* Add reranking with a cross-encoder
+Pull the model:
 
-### Answer Evaluation
+```bash
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+```
 
-* Evaluate answer faithfulness
-* Detect unsupported claims (hallucinations)
-* Measure answer relevance and completeness
+Ensure Ollama is running before starting the application.
 
-### Enterprise Knowledge
+### 7. Start the API
 
-* Document versioning
-* Document metadata and access control
-* Handling updated or superseded documents
-* Structured representations of enterprise knowledge
+```bash
+uvicorn app.main:app --reload
+```
 
-### Productionization
+The API will be available at `http://localhost:8000`.
 
-* Background document ingestion
-* Better logging and observability
-* Authentication and authorization
-* CI/CD
-* Scalable deployment and model serving
+### 8. Ingest PDF Documents
 
-## Conclusion
+Run the ingestion script with one or more PDF files:
 
-This will be the final version for now. When I revisit this, the main focus would be improving the retrieval quality.
+```bash
+python -m scripts.ingest_document path/to/document.pdf
+```
+
+Multiple documents can also be ingested in one command:
+
+```bash
+python -m scripts.ingest_document document1.pdf document2.pdf
+```
+
+## Usage
+
+Once the application is running and documents have been ingested, send a question to the RAG endpoint.
+
+**Endpoint:** `POST /rag/ask`
+
+**Request:**
+
+```json
+{
+  "question": "What is the main contribution of the paper?"
+}
+```
+
+**Example Response:**
+
+```json
+{
+  "answer": "The paper introduces ...",
+  "sources": [
+    {
+      "document": "example.pdf",
+      "chunk_index": 0,
+      "similarity_score": 0.85
+    }
+  ]
+}
+```
+
+The response includes the generated answer and the retrieved source passages' metadata.
+
+Interactive API documentation is available at `http://localhost:8000/docs`.
+
+## Testing
+
+The project includes Pytest coverage for core components, including:
+
+- Document ingestion and processing
+- Embedding generation
+- Vector retrieval
+- RAG pipeline
+- API endpoints
+
+Run the test suite with:
+
+```bash
+pytest
+```
+
+Some tests require supporting services or local model dependencies to be available.
+
+## Limitations & Future Improvements
+
+- **RAG Evaluation:** The current evaluation workflow is limited. A more complete question-and-ground-truth dataset, retrieval metrics, and answer-quality evaluation would help measure system performance.
+- **Retrieval Quality:** Experiment with alternative chunking strategies, hybrid keyword and semantic retrieval, metadata filtering, and reranking.
+- **Document Management:** Add support for document deletion, updates, versioning, and re-indexing.
+- **Scalability:** Introduce asynchronous document ingestion and background processing for larger document collections.
+- **Production Readiness:** Improve authentication, authorization, logging, monitoring, and deployment workflows.
